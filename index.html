@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="TezOL Market — yetkazilganda to'lov bilan onlayn do'kon">
+  <meta name="theme-color" content="#FF5500">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <title>TezOL Market</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    html,body{margin:0;height:100%;background:#F4F5F7}
+    #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      font-family:system-ui,-apple-system,Roboto,sans-serif;background:#F4F5F7;transition:opacity .3s}
+    #splash img{width:84px;height:84px;border-radius:22px}
+    #splash b{margin-top:14px;font-size:22px;color:#1D2129}#splash b span{color:#FF5500}
+    #splash i{margin-top:18px;width:28px;height:28px;border:3px solid #FFD6C2;border-top-color:#FF5500;border-radius:50%;animation:r 0.8s linear infinite}
+    @keyframes r{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div id="splash"><img src="icons/Icon-192.png" alt=""><b>Tez<span>OL</span> Market</b><i></i></div>
+  <script>
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initData !== undefined) {
+        tg.ready(); tg.expand();
+        tg.setHeaderColor && tg.setHeaderColor('#FFFFFF');
+        tg.setBackgroundColor && tg.setBackgroundColor('#F4F5F7');
+        tg.disableVerticalSwipes && tg.disableVerticalSwipes();
+      }
+    } catch (e) {}
+    window.addEventListener('flutter-first-frame', function () {
+      const s = document.getElementById('splash'); s.style.opacity = 0; setTimeout(function(){ s.remove(); }, 300);
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
