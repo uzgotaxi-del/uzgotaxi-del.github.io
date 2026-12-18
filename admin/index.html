@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TezOL Market — Admin</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<div id="login" class="login hidden">
+  <form id="loginForm" class="card">
+    <img src="icon.png" alt="" width="64" height="64" style="margin:0 auto;border-radius:14px">
+    <div class="logo big">Tez<span>OL</span> Market</div>
+    <p class="muted">Admin panel</p>
+    <input type="email" id="email" placeholder="Email" autocomplete="username" required>
+    <input type="password" id="password" placeholder="Parol" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Kirish</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">Tez<span>OL</span> Market</div>
+    <nav id="nav">
+      <a data-page="dashboard">Bosh sahifa</a>
+      <a data-page="orders">Buyurtmalar</a>
+      <a data-page="products">Mahsulotlar</a>
+      <a data-page="categories">Kategoriyalar</a>
+      <a data-page="banners">Bannerlar</a>
+    </nav>
+    <button class="btn ghost" id="logout">Chiqish</button>
+  </header>
+  <main id="main"></main>
+</div>
+
+<dialog id="modal"><div id="modalBody"></div></dialog>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
