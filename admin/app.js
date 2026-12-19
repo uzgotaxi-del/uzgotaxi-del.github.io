@@ -396,15 +396,13 @@ async function settingsPage() {
   $('#main').innerHTML = `
     <div class="toolbar"><h2>Sozlamalar</h2></div>
     <div class="card">
-      <p class="muted" style="margin-top:0">Ilovada mijoz operatorga qo'ng'iroq qilishi yoki Telegram'da yozishi uchun tugmalar chiqadi. Bo'sh qoldirsangiz — tugma chiqmaydi.</p>
-      <div class="field"><label>Operator telefoni</label><input id="sphone" placeholder="+998 90 123 45 67" value="${esc(v('operator_phone'))}"></div>
+      <p class="muted" style="margin-top:0">Ilovada mijoz operatorga Telegram'da yozishi uchun tugma chiqadi. Bo'sh qoldirsangiz — tugma chiqmaydi.</p>
       <div class="field"><label>Operator Telegram (username yoki havola)</label><input id="stg" placeholder="@tezol_operator" value="${esc(v('operator_telegram'))}"></div>
       <div class="actions"><button class="btn primary" id="ssave">Saqlash</button></div>
     </div>`;
   $('#ssave').onclick = async () => {
     try {
       ok(await sb.from('app_settings').upsert([
-        { key: 'operator_phone', value: $('#sphone').value.trim() },
         { key: 'operator_telegram', value: $('#stg').value.trim() },
       ]));
       toast('Saqlandi');
