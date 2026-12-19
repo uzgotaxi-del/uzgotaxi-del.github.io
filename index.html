@@ -31,8 +31,17 @@
         tg.setHeaderColor && tg.setHeaderColor('#FFFFFF');
         tg.setBackgroundColor && tg.setBackgroundColor('#F4F5F7');
         tg.disableVerticalSwipes && tg.disableVerticalSwipes();
+        // Telegram "Orqaga" tugmasi (Android'dagi orqaga ham shu): ko'rinib tursa, Mini App yopilmaydi,
+        // ilova ichida bir sahifa orqaga qaytadi.
+        tg.BackButton && tg.BackButton.onClick(function () { window.tezolOnBack && window.tezolOnBack(); });
       }
     } catch (e) {}
+    window.tezolSetBack = function (v) {
+      try {
+        const b = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
+        if (b) { v ? b.show() : b.hide(); }
+      } catch (e) {}
+    };
     window.addEventListener('flutter-first-frame', function () {
       const s = document.getElementById('splash'); s.style.opacity = 0; setTimeout(function(){ s.remove(); }, 300);
     });
