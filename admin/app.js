@@ -65,7 +65,7 @@ async function start() {
   route();
 }
 
-const pages = { dashboard, orders, products, categories: categoriesPage, banners };
+const pages = { dashboard, orders, products, categories: categoriesPage, banners, reviews: reviewsPage, settings: settingsPage };
 function route() {
   let p = location.hash.slice(1) || 'dashboard';
   if (!pages[p]) p = 'dashboard';
@@ -353,6 +353,63 @@ async function banners() {
   document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
     ok(await sb.from('banners').delete().eq('id', b.dataset.del)); banners();
   });
+}
+
+// ---------- Sharhlar (faqat yetkazilgan buyurtma egalari yozadi; tasdiqlanganlari ilovada chiqadi) ----------
+const revState = { tab: 'pending' };
+async function reviewsPage() {
+  let q = sb.from('reviews').select('id,product_id,order_id,name,rating,text,approved,created_at,products(title)')
+    .order('id', { ascending: false }).limit(200);
+  q = q.eq('approved', revState.tab === 'approved');
+  const list = ok(await q);
+  const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+  $('#main').innerHTML = `
+    <div class="toolbar"><h2>Sharhlar</h2>
+      <select id="rtab"><option value="pending">Tasdiqlanmagan</option><option value="approved">Tasdiqlangan</option></select></div>
+    <p class="muted">Sharhni faqat mahsuloti yetkazilgan xaridor yozadi. "Tasdiqlash"dan keyin ilovada mahsulot sahifasida chiqadi.
+      Haqoratli yoki reklama sharhlarni o'chiring. Salbiy (lekin halol) sharhlarni ham tasdiqlang — bu ishonchni oshiradi.</p>
+    ${list.length ? `<table><thead><tr><th>Sana</th><th>Mahsulot</th><th>Ism</th><th>Baho</th><th>Matn</th><th></th></tr></thead><tbody>
+    ${list.map((r) => `<tr><td>${esc(dt(r.created_at))}</td><td>${esc(r.products?.title || '#' + r.product_id)}</td>
+      <td>${esc(r.name)}<div class="muted">buyurtma #${r.order_id}</div></td><td style="color:#F59E0B;white-space:nowrap">${stars(r.rating)}</td>
+      <td>${esc(r.text) || '<span class="muted">—</span>'}</td>
+      <td class="num">${r.approved ? `<button class="btn sm" data-hide="${r.id}">Yashirish</button>`
+        : `<button class="btn sm primary" data-ok="${r.id}">Tasdiqlash</button>`}
+        <button class="btn sm danger" data-del="${r.id}">O'chirish</button></td></tr>`).join('')}
+    </tbody></table>` : '<div class="card empty">Sharh yo\'q</div>'}`;
+  $('#rtab').value = revState.tab;
+  $('#rtab').onchange = (e) => { revState.tab = e.target.value; reviewsPage(); };
+  const act = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.onclick = async () => {
+    try { await fn(b); reviewsPage(); } catch (e) { toast(e.message); }
+  });
+  act('[data-ok]', async (b) => ok(await sb.from('reviews').update({ approved: true }).eq('id', b.dataset.ok)));
+  act('[data-hide]', async (b) => ok(await sb.from('reviews').update({ approved: false }).eq('id', b.dataset.hide)));
+  act('[data-del]', async (b) => {
+    if (!confirm("Sharhni o'chirasizmi?")) throw new Error('Bekor qilindi');
+    ok(await sb.from('reviews').delete().eq('id', b.dataset.del));
+  });
+}
+
+// ---------- Sozlamalar (operator aloqasi) ----------
+async function settingsPage() {
+  const rows = ok(await sb.from('app_settings').select('key,value'));
+  const v = (k) => rows.find((r) => r.key === k)?.value || '';
+  $('#main').innerHTML = `
+    <div class="toolbar"><h2>Sozlamalar</h2></div>
+    <div class="card">
+      <p class="muted" style="margin-top:0">Ilovada mijoz operatorga qo'ng'iroq qilishi yoki Telegram'da yozishi uchun tugmalar chiqadi. Bo'sh qoldirsangiz — tugma chiqmaydi.</p>
+      <div class="field"><label>Operator telefoni</label><input id="sphone" placeholder="+998 90 123 45 67" value="${esc(v('operator_phone'))}"></div>
+      <div class="field"><label>Operator Telegram (username yoki havola)</label><input id="stg" placeholder="@tezol_operator" value="${esc(v('operator_telegram'))}"></div>
+      <div class="actions"><button class="btn primary" id="ssave">Saqlash</button></div>
+    </div>`;
+  $('#ssave').onclick = async () => {
+    try {
+      ok(await sb.from('app_settings').upsert([
+        { key: 'operator_phone', value: $('#sphone').value.trim() },
+        { key: 'operator_telegram', value: $('#stg').value.trim() },
+      ]));
+      toast('Saqlandi');
+    } catch (e) { toast(e.message); }
+  };
 }
 
 sb.auth.getSession().then(({ data }) => (data.session ? start() : logout()));
